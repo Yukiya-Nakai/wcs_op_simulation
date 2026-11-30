@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スタート | 学生団体運営シミュレーション</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+    <div class="max-w-3xl w-full mx-auto p-4 sm:p-6 flex-grow:1 flex flex-col justify-center">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden fade-in">
+            <!-- ヘッダー -->
+            <header class="bg-blue-600 text-white px-6 py-8 text-center">
+                <p class="text-xs uppercase tracking-widest text-blue-200 mb-2">Ready to Start</p>
+                <h1 class="text-2xl sm:text-3xl font-bold mb-2">学生団体運営シミュレーション</h1>
+                <p class="text-sm sm:text-base text-blue-100">限られたリソースで半年間の団体運営を乗り切れ</p>
+            </header>
+
+            <!-- メインコンテンツ -->
+            <main class="p-6 sm:p-8">
+                <!-- 導入テキスト -->
+                <p class="text-sm sm:text-base text-gray-700 leading-relaxed mb-6 text-center">
+                    あなたは学生団体の運営メンバーです．<br class="hidden sm:inline">
+                    2月から9月までの半年間，企業協働・イベント運営・突発トラブルなど数々の意思決定に迫られます．<br class="hidden sm:inline">
+                    すべてを完璧にこなすことはできません．優先順位を見極め，最善の運営を目指しましょう．
+                    まずはチームで，どのような方針で運営をしていくかを話し合って決めましょう．
+                </p>
+
+                <!-- ルール説明 -->
+                <section class="bg-blue-50 border border-blue-200 rounded-lg p-5 mb-8">
+                    <h2 class="text-base font-bold text-blue-800 mb-3 border-b border-blue-200 pb-1">基本ルール</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700">
+                        <div class="bg-white rounded-lg p-3 border border-blue-100">
+                            <p class="font-bold text-blue-700 mb-1">1. 全16ターンの進行</p>
+                            <p class="text-xs leading-relaxed">2月①〜9月②の半年間を16ターンで進行します．</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 border border-blue-100">
+                            <p class="font-bold text-blue-700 mb-1">2. 毎ターン3つの選択</p>
+                            <p class="text-xs leading-relaxed">「活動篇」「イベント篇」「その他篇」から各1つ（計3つ）行動を選びます．</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 border border-blue-100">
+                            <p class="font-bold text-blue-700 mb-1">3. リソース上限</p>
+                            <p class="text-xs leading-relaxed">毎ターン使えるリソースは上限 <span class="font-bold text-gray-900">6</span>（<span class="font-bold text-red-600">7月のみ上限3</span>）．繰り越しはできず，上限超過は選択不可です．</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 border border-blue-100">
+                            <p class="font-bold text-blue-700 mb-1">4. 隠しスコアで評価</p>
+                            <p class="text-xs leading-relaxed">選択に応じて増減するポイントはプレイ中非表示で，16ターン終了後に結果が発表されます．</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- アクションボタン -->
+                <div class="flex flex-col items-center gap-3">
+                    <a href="./simulator_pro.html" class="w-full sm:w-auto min-width-[260px] text-center bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold py-3.5 px-10 rounded-full shadow-lg transform hover:scale-105 transition-all">
+                        スタートする →
+                    </a>
+                    <a href="./index.html" class="text-xs text-gray-500 hover:text-blue-600 underline mt-1 transition-colors">
+                        ← トップページ（バージョン選択）へ戻る
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
