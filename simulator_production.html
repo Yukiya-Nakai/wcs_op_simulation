@@ -14,14 +14,21 @@
 <body class="bg-gray-100 text-gray-800">
     <div class="max-w-4xl mx-auto p-4 flex flex-col h-screen">
         <!-- ヘッダー (ステータス) -->
-        <header class="bg-blue-600 text-white p-4 rounded-t-lg shadow-md flex justify-between items-center">
+        <header class="bg-blue-600 text-white p-4 rounded-t-lg shadow-md flex justify-between items-center gap-3">
             <div>
                 <h1 class="text-xl font-bold">学生団体運営シミュレーション</h1>
                 <p id="turn-display" class="text-sm">ターン: 1 / 16 (2月①)</p>
             </div>
-            <div class="text-right">
-                <p class="text-lg font-bold">残りリソース: <span id="resource-display" class="text-2xl text-yellow-300">6</span> <span id="max-resource-display" class="text-sm font-normal">/ 6</span></p>
-                <p class="text-xs">※使用可能リソースを超過する選択はできません</p>
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="text-right">
+                    <p class="text-lg font-bold">残りリソース: <span id="resource-display" class="text-2xl text-yellow-300">6</span> <span id="max-resource-display" class="text-sm font-normal">/ 6</span></p>
+                    <p class="text-xs">※使用可能リソースを超過する選択はできません</p>
+                </div>
+                <button id="log-menu-btn" type="button" aria-label="選択ログを開く" title="選択ログを見る" class="p-2 rounded-lg bg-blue-700 hover:bg-blue-800 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-yellow-300">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
             </div>
         </header>
 
@@ -32,7 +39,10 @@
                 <h2 class="text-3xl font-bold mb-4">シミュレーション終了！</h2>
                 <p class="text-lg mb-2">16ターンの運営お疲れ様でした．</p>
                 <p class="text-xl font-bold text-blue-600">最終獲得ポイント（隠しスコア）: <span id="final-score"></span> pt</p>
-                <button onclick="location.reload()" class="mt-8 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded">最初からプレイする</button>
+                <div class="mt-8 flex flex-col sm:flex-row justify-center items-center gap-3">
+                    <button id="review-log-btn" type="button" class="bg-white hover:bg-blue-50 text-blue-600 border-2 border-blue-500 font-bold py-2 px-6 rounded transition-colors">選択ログを振り返る</button>
+                    <button onclick="location.reload()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded transition-colors">最初からプレイする</button>
+                </div>
             </div>
 
             <div id="game-board" class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -53,7 +63,7 @@
 
                 <!-- その他カラム -->
                 <div class="border-2 border-purple-200 rounded-lg p-3 bg-purple-50 fade-in">
-                    <h2 class="text-lg font-bold border-b-2 border-purple-300 pb-1 mb-3 text-purple-800">その他篇</h2>
+                    <h2 class="text-lg font-bold border-b-2 border-purple-300 pb-1 mb-3 text-purple-800">人間関係・内政篇</h2>
                     <div id="other-desc" class="text-sm mb-4 min-height-[40px]">状況テキスト</div>
                     <div id="other-options" class="flex flex-col gap-2"></div>
                 </div>
@@ -67,6 +77,31 @@
                 <button id="commit-btn" disabled class="bg-gray-400 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-colors">ターンを完了する</button>
             </div>
         </main>
+    </div>
+
+    <!-- 選択ログ モーダル -->
+    <div id="log-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="bg-blue-600 text-white px-5 py-3.5 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <h2 id="log-modal-title" class="text-lg font-bold">選択ログ</h2>
+                    <span id="log-count-badge" class="text-xs bg-blue-800 px-2 py-0.5 rounded-full">0ターン分</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="log-sort-btn" type="button" class="text-xs bg-blue-700 hover:bg-blue-800 px-2.5 py-1 rounded border border-blue-400 transition-colors">古い順</button>
+                    <button id="close-log-btn" type="button" aria-label="閉じる" class="p-1 rounded hover:bg-blue-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="log-list" class="p-4 overflow-y-auto flex-1 space-y-3 bg-gray-50"></div>
+            <div class="px-5 py-3 bg-white border-t flex justify-between items-center text-xs text-gray-500">
+                <span id="log-footer-note">※ ポイントはゲーム終了後に表示されます．</span>
+                <button id="close-log-footer-btn" type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm py-1.5 px-4 rounded transition-colors">閉じる</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -87,6 +122,7 @@
             othRouteD: false,
             kanbuEventStep: 0,
             humanRelStep: 0,
+            logs: [],
         };
 
         // ランダムイベントデッキ（固定1Tを除く15ターン分）
@@ -95,7 +131,7 @@
             ...Array(2).fill({
                 text: "中小企業から協働の依頼が来た．",
                 options: [
-                    { text: "会議で詳細を詰めて協働を引き受ける", cost: 4, pt: 20 },
+                    { text: "会議で詳細を詰めて協働を引き受ける", cost: 4, pt: 10 },
                     { text: "オンラインで条件をすり合わせ，小規模に実施する", cost: 2, pt: 10 },
                     { text: "今回は余裕がないので丁寧に断る", cost: 0, pt: 0 }
                 ]
@@ -122,9 +158,9 @@
             ...Array(2).fill({
                 text: "外部からイベント広報の依頼が来た．",
                 options: [
-                    { text: "SNSや団体内で丁寧に告知し，参加を呼びかける", cost: 2, pt: 10 },
-                    { text: "団体のグループに情報だけ転送しておく", cost: 1, pt: 5 },
-                    { text: "今回は対応を見送る", cost: 0, pt: 0 }
+                    { text: "SNSや団体内で丁寧に告知し，参加を呼びかける", cost: 2, pt: 5 },
+                    { text: "団体のグループに情報だけ転送しておく", cost: 1, pt: -5 },
+                    { text: "今回は対応を見送る", cost: 0, pt: 5 }
                 ]
             }),
             // 協賛金の連絡 (1回)
@@ -148,7 +184,7 @@
             {
                 text: "【日常業務】メンバーのモチベーションが気になる．",
                 options: [
-                    { text: "メンバーとの1on1を実施し，じっくり話を聞く", cost: 3, pt: 15 },
+                    { text: "メンバーとの1on1を実施し，じっくり話を聞く", cost: 3, pt: 20 },
                     { text: "活動の合間に軽く様子を聞く", cost: 1, pt: 5 },
                     { text: "何もしない", cost: 0, pt: 0 }
                 ]
@@ -169,15 +205,17 @@
         randomDeck.sort(() => Math.random() - 0.5);
 
         let currentSelection = { activity: null, event: null, other: null };
+        let currentTurnData = { activity: null, event: null, other: null };
+        let logSortDesc = false;
 
         function getMaxResource(turn) {
-            return (turn === 11 || turn === 12) ? 3 : 6;
+            return (turn === 11 || turn === 12) ? 4 : 6;
         }
 
         // --- シナリオデータ生成 ---
         function getActivityData(turn) {
             if(turn === 1) return {
-                desc: "【前期の準備】",
+                desc: "前期活動の方針を決める",
                 opts: [
                     { text: "理念や目標を達成するため，協働経験はないがやりたいことに合致している大企業S社にメールで協働をもちかける", cost: 2, pt: 0, next: 'A' },
                     { text: "少なくとも1つくらいは協働を実現したいので，過去に協働経験のあるN社やI社に相談する", cost: 2, pt: 0, next: 'B' },
@@ -247,7 +285,7 @@
                     { text: "自分たちで考える", cost: 3, pt: 10, next: 'main2.2' }
                 ]};
                 else{
-                    return { desc: "開発局の進捗を確認", opts: [
+                    return { desc: "開発局の定例に参加し，進捗を確認", opts: [
                     { text: "進捗を確認", cost: 1, pt: 0, next: m },
                     { text: "続行", cost: 0, pt: 0, next: m }
                     ]}
@@ -262,7 +300,7 @@
                 if(state.actRoute === 'main3.1'){state.actRoute = 'main3'}
                 return { desc: "開発局の活動準備が間に合っていない！！！", opts: [
                     { text: "徹夜してでも終わらせるよう指示", cost: 0, pt: -20, next: state.actRoute },
-                    { text: "急遽レクに切りかえ，なんとかする", cost: 3, pt: -5, next: state.actRoute },
+                    { text: "急遽レクに切りかえ，なんとかする", cost: 2, pt: -5, next: state.actRoute },
                     { text: "担当者とオンライン上でやり取りしながら手伝い，間に合わせる", cost: 4, pt: 0, next: state.actRoute }
             ]}};
             if(turn === 9){
@@ -341,7 +379,7 @@
             const evts = {
                 1: { desc: "冬合宿と新歓の準備", opts: [{ text: "冬合宿の準備をサポートする", cost: 3, pt: 20 }, { text: "ビラの協賛を企業に相談", cost: 3, pt: 20 },
                     { text: "両方する", cost: 6, pt: 40 }, { text: "一旦見送る", cost: 0, pt: 0 }] },
-                2: { desc: "新歓ビラ", opts: [{ text: "協賛のよびかけ", cost: 2, pt: 10 }, { text: "コラボをM社によびかける", cost: 2, pt: 20 },
+                2: { desc: "新歓の準備(ビラとコラボ新歓の準備)", opts: [{ text: "新歓ビラ協賛のよびかけ", cost: 2, pt: 10 }, { text: "新歓コラボイベントをM社によびかける", cost: 2, pt: 20 },
                     { text: "両方する", cost: 4, pt: 30 }, { text: "一旦見送る", cost: 0, pt: 0 }
                 ] },
                 3: { desc: "新歓準備", opts: [
@@ -359,10 +397,10 @@
                 6: { desc: "新歓シフトに入っていた人が来ない！", opts: [
                     { text: "少し遅れて来てくれるはず！", cost: 0, pt: -10 }, { text: "連絡をとる", cost: 1, pt: 0 }, { text: "代わりに行く", cost: 4, pt: 10 }
                 ]},
-                7: { desc: "局勧誘のイベント", opts: [
-                    { text: "局新歓を行う", cost: 4, pt: 30 }, { text: "局説明会を行う", cost: 2, pt: 10 }, { text: "特に何もしない", cost: 0, pt: -30 }
+                7: { desc: "新規会員への局勧誘のイベント", opts: [
+                    { text: "入局体験会を行う", cost: 4, pt: 30 }, { text: "局説明会を行う", cost: 2, pt: 10 }, { text: "特に何もしない", cost: 0, pt: -30 }
                 ]},
-                8: { desc: "BBQ準備", opts: [{ text: "間に合わないので手伝う", cost: 4, pt: 15 }, { text: "なんとかなるので放置", cost: 0, pt: -5 }]},
+                8: { desc: "新歓BBQの準備が間に合っていない！", opts: [{ text: "間に合わないので手伝う", cost: 4, pt: 15 }, { text: "なんとかなるので放置", cost: 0, pt: -5 }]},
                 9: { desc: "新入会員向け", opts: [
                     { text: "大規模なイベントを開催！", cost: 6, pt: 40 }, { text: "小規模のイベントを開催", cost: 2, pt: 10 }, { text: "特に何もしない", cost: 0, pt: 0 }
                 ]},
@@ -371,12 +409,12 @@
                     { text: "どっちもやる", cost: 6, pt: 20 }, { text: "特に何もしない", cost: 0, pt: 0 }
                 ]},
                 11: { desc: "夏合宿に向けて", opts: [{ text: "夏合宿の準備にとりかかる", cost: 3, pt: 10 }, { text: "特に何もしない", cost: 0, pt: 0 }]},
-                12: { desc: "合宿直前", opts: [{ text: "夏合宿の準備を進める", cost: 3, pt: 10 }, { text: "特に何もしない", cost: 0, pt: 0 }]},
+                12: { desc: "夏合宿の準備", opts: [{ text: "夏合宿の準備を進める", cost: 3, pt: 10 }, { text: "特に何もしない", cost: 0, pt: 0 }]},
                 13: { desc: "【大問題】夏合宿の宿が先方の不手際でダブルブッキング発覚！先方は2週間後までに宿を探すと言っているが...", opts: [
                     { text: "先方の問題なので対応を任せる", cost: 0, pt: 0, eff: 'routeA' },
                     { text: "自分たちでも代替の宿を探す", cost: 4, pt: 0, eff: 'routeB' }
                 ]},
-                14: { desc: "ダブルブッキングその後...", opts: [] },
+                14: { desc: "ダブルブッキングの問題は解決したのか...", opts: [] },
                 15: { desc: "夏合宿当日！", opts: [] },
                 16: { desc: "秋新歓準備", opts: [
                     { text: "注力してコンテンツを構成", cost: 6, pt: 10 }, { text: "例年通りの準備で臨む", cost: 2, pt: 5 }, { text: "特に何もしない", cost: 0, pt: 0 }
@@ -421,7 +459,7 @@
         function getOtherData(turn) {
             // 固定イベント（ターン8のみ残す）
             if(turn === 8) return { desc: "経営者交流会が迫ってきた！", opts: [
-                { text: "地道に声をかけ参加をつのる", cost: 5, pt: 30 }, { text: "広報を行い参加を募る", cost: 2, pt: -5 }, { text: "何もしない", cost: 0, pt: -20 }
+                { text: "地道に声をかけ参加をつのる", cost: 4, pt: 30 }, { text: "広報を行い参加を募る", cost: 2, pt: -5 }, { text: "何もしない", cost: 0, pt: -20 }
             ]};
 
             // 人間関係トラブルの連続処理（ステップ2）
@@ -488,9 +526,13 @@
             currentSelection = { activity: null, event: null, other: null };
             updateSelectionStatus();
 
-            renderOptions('activity', getActivityData(state.turn));
-            renderOptions('event', getEventData(state.turn));
-            renderOptions('other', getOtherData(state.turn));
+            currentTurnData.activity = getActivityData(state.turn);
+            currentTurnData.event = getEventData(state.turn);
+            currentTurnData.other = getOtherData(state.turn);
+
+            renderOptions('activity', currentTurnData.activity);
+            renderOptions('event', currentTurnData.event);
+            renderOptions('other', currentTurnData.other);
         }
 
         function renderOptions(category, data) {
@@ -553,7 +595,191 @@
             }
         }
 
+        // --- 選択ログ モーダル処理 ---
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatPointBadge(pt) {
+            if (pt > 0) return `<span class="text-xs font-bold text-blue-600">+${pt}pt</span>`;
+            if (pt < 0) return `<span class="text-xs font-bold text-red-600">${pt}pt</span>`;
+            return `<span class="text-xs font-bold text-gray-500">±0pt</span>`;
+        }
+
+        function renderLogs() {
+            const listEl = document.getElementById('log-list');
+            const countEl = document.getElementById('log-count-badge');
+            const noteEl = document.getElementById('log-footer-note');
+            const sortBtn = document.getElementById('log-sort-btn');
+            const isFinished = state.turn > 16;
+
+            countEl.innerText = `${state.logs.length}ターン分`;
+            sortBtn.innerText = logSortDesc ? "新しい順" : "古い順";
+            noteEl.innerText = isFinished
+                ? `最終獲得ポイント: ${state.score} pt（見送った選択肢のポイントも表示中）`
+                : "※ ポイントはゲーム終了後に表示されます．";
+
+            if (state.logs.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-sm text-gray-500 py-8">まだ確定したターンのログはありません．</p>`;
+                return;
+            }
+
+            const items = logSortDesc ? [...state.logs].reverse() : state.logs;
+
+            listEl.innerHTML = items.map((entry) => {
+                const renderColumn = (label, theme, item) => {
+                    const optsHtml = item.options.map((opt) => {
+                        if (opt.selected) {
+                            return `
+                                <div class="p-2 rounded border-2 ${theme.selectedBox} text-xs">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <span class="font-bold text-gray-900">
+                                            <span class="inline-block ${theme.badge} text-white text-[10px] px-1.5 py-0.5 rounded mr-1">選択</span>${escapeHtml(opt.text)}
+                                        </span>
+                                        <span class="shrink-0 text-right font-bold text-gray-700">
+                                            コスト:${opt.cost}${isFinished ? ` / ${formatPointBadge(opt.pt)}` : ''}
+                                        </span>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        return `
+                            <div class="p-1.5 rounded border border-gray-200 bg-white/70 text-xs text-gray-400">
+                                <div class="flex justify-between items-start gap-2">
+                                    <span>${escapeHtml(opt.text)}</span>
+                                    <span class="shrink-0 text-right">
+                                        コスト:${opt.cost}${isFinished ? ` / ${opt.pt > 0 ? '+' : ''}${opt.pt}pt` : ''}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="rounded-lg border ${theme.card} p-2.5 flex flex-col">
+                            <div class="flex justify-between items-center border-b ${theme.divider} pb-1 mb-1.5">
+                                <span class="text-xs font-bold ${theme.title}">${label}</span>
+                                <span class="text-xs text-gray-500">消費: ${item.cost}</span>
+                            </div>
+                            <p class="text-xs text-gray-600 mb-2">${escapeHtml(item.desc)}</p>
+                            <div class="space-y-1.5">${optsHtml}</div>
+                        </div>
+                    `;
+                };
+
+                const themes = {
+                    activity: {
+                        card: 'border-blue-200 bg-blue-50/50',
+                        divider: 'border-blue-200',
+                        title: 'text-blue-800',
+                        selectedBox: 'border-blue-500 bg-blue-100',
+                        badge: 'bg-blue-600'
+                    },
+                    event: {
+                        card: 'border-green-200 bg-green-50/50',
+                        divider: 'border-green-200',
+                        title: 'text-green-800',
+                        selectedBox: 'border-green-500 bg-green-100',
+                        badge: 'bg-green-600'
+                    },
+                    other: {
+                        card: 'border-purple-200 bg-purple-50/50',
+                        divider: 'border-purple-200',
+                        title: 'text-purple-800',
+                        selectedBox: 'border-purple-500 bg-purple-100',
+                        badge: 'bg-purple-600'
+                    }
+                };
+
+                const turnPt = entry.activity.pt + entry.event.pt + entry.other.pt;
+
+                return `
+                    <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm">
+                        <div class="flex justify-between items-center border-b border-gray-200 pb-2 mb-3">
+                            <span class="font-bold text-sm text-blue-700">ターン ${entry.turn}（${entry.month}）</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-600">消費リソース: <span class="font-bold">${entry.totalCost} / ${entry.maxRes}</span></span>
+                                ${isFinished ? `<span class="text-xs font-bold bg-gray-100 px-2 py-0.5 rounded">${turnPt > 0 ? '+' : ''}${turnPt}pt</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            ${renderColumn('活動篇', themes.activity, entry.activity)}
+                            ${renderColumn('イベント篇', themes.event, entry.event)}
+                            ${renderColumn('人間関係・内政篇', themes.other, entry.other)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLogModal() {
+            renderLogs();
+            const modal = document.getElementById('log-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLogModal() {
+            const modal = document.getElementById('log-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('log-menu-btn').onclick = openLogModal;
+        document.getElementById('review-log-btn').onclick = openLogModal;
+        document.getElementById('close-log-btn').onclick = closeLogModal;
+        document.getElementById('close-log-footer-btn').onclick = closeLogModal;
+        document.getElementById('log-sort-btn').onclick = () => {
+            logSortDesc = !logSortDesc;
+            renderLogs();
+        };
+        document.getElementById('log-modal').onclick = (e) => {
+            if (e.target.id === 'log-modal') closeLogModal();
+        };
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLogModal();
+        });
+
         document.getElementById('commit-btn').onclick = () => {
+            const actPt = currentSelection.activity.pt || 0;
+            const evtPt = currentSelection.event.pt || 0;
+            const othPt = currentSelection.other.pt || 0;
+            const mapOptions = (opts, selectedOpt) => opts.map((o) => ({
+                text: o.text,
+                cost: o.cost,
+                pt: o.pt || 0,
+                selected: o === selectedOpt
+            }));
+
+            state.logs.push({
+                turn: state.turn,
+                month: MONTHS[state.turn - 1],
+                maxRes: getMaxResource(state.turn),
+                totalCost: currentSelection.activity.cost + currentSelection.event.cost + currentSelection.other.cost,
+                activity: {
+                    desc: currentTurnData.activity.desc,
+                    cost: currentSelection.activity.cost,
+                    pt: actPt,
+                    options: mapOptions(currentTurnData.activity.opts, currentSelection.activity)
+                },
+                event: {
+                    desc: currentTurnData.event.desc,
+                    cost: currentSelection.event.cost,
+                    pt: evtPt,
+                    options: mapOptions(currentTurnData.event.opts, currentSelection.event)
+                },
+                other: {
+                    desc: currentTurnData.other.desc,
+                    cost: currentSelection.other.cost,
+                    pt: othPt,
+                    options: mapOptions(currentTurnData.other.opts, currentSelection.other)
+                }
+            });
             state.score += (currentSelection.activity.pt || 0) + (currentSelection.event.pt || 0) + (currentSelection.other.pt || 0);
             if(currentSelection.activity.next) state.actRoute = currentSelection.activity.next;
             
